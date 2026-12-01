@@ -1,4 +1,5 @@
 package com.dominguezdiaz.electrotrack.ui.screen
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -6,6 +7,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -21,17 +24,21 @@ fun MenuAdministrador(
     onRevisarAsistencias: () -> Unit,
     onAsignarTrabajo: () -> Unit,
     onGestionarTrabajos: () -> Unit,
-    onRevisarInformes: () -> Unit
+    onRevisarInformes: () -> Unit,
+    onGestionarUsuarios: () -> Unit
 
 ) {
+
     Column(
         modifier = Modifier
             .fillMaxSize()
+            .verticalScroll(rememberScrollState())
             .padding(24.dp),
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally
 
     ) {
+
         Text(
             text = "ElectroTrack",
             style = MaterialTheme.typography.headlineLarge
@@ -51,6 +58,7 @@ fun MenuAdministrador(
             modifier = Modifier.fillMaxWidth()
 
         ) {
+
             Text("Revisar asistencias")
 
         }
@@ -64,6 +72,7 @@ fun MenuAdministrador(
             modifier = Modifier.fillMaxWidth()
 
         ) {
+
             Text("Asignar trabajos")
 
         }
@@ -73,10 +82,11 @@ fun MenuAdministrador(
 
 
         Button(
-            onClick = {onRevisarInformes()},
+            onClick = { onRevisarInformes() },
             modifier = Modifier.fillMaxWidth()
 
         ) {
+
             Text("Revisar informes")
 
         }
@@ -86,11 +96,26 @@ fun MenuAdministrador(
 
 
         Button(
-            onClick = {onGestionarTrabajos()},
+            onClick = { onGestionarTrabajos() },
             modifier = Modifier.fillMaxWidth()
 
         ) {
+
             Text("Gestionar estados de trabajos")
+
+        }
+
+
+        Spacer(modifier = Modifier.height(12.dp))
+
+
+        Button(
+            onClick = { onGestionarUsuarios() },
+            modifier = Modifier.fillMaxWidth()
+
+        ) {
+
+            Text("Gestionar usuarios")
 
         }
 
@@ -103,10 +128,10 @@ fun MenuAdministrador(
             modifier = Modifier.fillMaxWidth()
 
         ) {
+
             Text("Cerrar sesión")
 
         }
 
     }
-
 }

@@ -1,6 +1,7 @@
 package com.dominguezdiaz.electrotrack.ui.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.compose.composable
@@ -16,6 +17,9 @@ import com.dominguezdiaz.electrotrack.ui.screen.GestionarTrabajos
 import com.dominguezdiaz.electrotrack.ui.screen.RegistrarInforme
 import com.dominguezdiaz.electrotrack.ui.screen.RevisarInformes
 import com.dominguezdiaz.electrotrack.ui.screen.ConsultarClima
+import com.dominguezdiaz.electrotrack.ui.screen.RegistrarUsuario
+import com.dominguezdiaz.electrotrack.ui.screen.GestionarUsuarios
+import com.dominguezdiaz.electrotrack.ui.viewmodel.LoginViewModel
 
 
 object Routes {
@@ -31,6 +35,8 @@ object Routes {
     const val REGISTRAR_INFORME = "registrar_informe"
     const val REVISAR_INFORMES = "revisar_informes"
     const val CONSULTAR_CLIMA = "consultar_clima"
+    const val REGISTRAR_USUARIO = "registrar_usuario"
+    const val GESTIONAR_USUARIOS = "gestionar_usuarios"
 
 }
 
@@ -39,6 +45,8 @@ object Routes {
 fun AppNavigation() {
 
     val navController = rememberNavController()
+
+    val loginViewModel: LoginViewModel = viewModel()
 
 
     NavHost(
@@ -50,6 +58,15 @@ fun AppNavigation() {
         composable(Routes.LOGIN) {
 
             InicioSesion(
+
+                loginViewModel = loginViewModel,
+
+                onRegistrarUsuario = {
+
+                    navController.navigate(Routes.REGISTRAR_USUARIO)
+
+                },
+
                 onLoginSuccess = { rol ->
 
                     if (rol == "USUARIO") {
@@ -58,7 +75,6 @@ fun AppNavigation() {
 
                             popUpTo(Routes.LOGIN) {
                                 inclusive = true
-
                             }
 
                         }
@@ -69,7 +85,6 @@ fun AppNavigation() {
 
                             popUpTo(Routes.LOGIN) {
                                 inclusive = true
-
                             }
 
                         }
@@ -83,10 +98,71 @@ fun AppNavigation() {
         }
 
 
+        composable(Routes.REGISTRAR_USUARIO) {
+
+            RegistrarUsuario(
+
+                onVolver = {
+
+                    navController.popBackStack()
+
+                }
+
+            )
+
+        }
+
+
+        composable(Routes.GESTIONAR_USUARIOS) {
+
+            val autorizacion = loginViewModel.autorizacion
+
+            if (
+                autorizacion != null &&
+                loginViewModel.usuarioActual?.rol == "ADMINISTRADOR"
+            ) {
+
+                GestionarUsuarios(
+
+                    autorizacion = autorizacion,
+
+                    onVolver = {
+
+                        navController.popBackStack()
+
+                    }
+
+                )
+
+            } else {
+
+                androidx.compose.runtime.LaunchedEffect(Unit) {
+
+                    loginViewModel.cerrarSesion()
+
+                    navController.navigate(Routes.LOGIN) {
+
+                        popUpTo(Routes.GESTIONAR_USUARIOS) {
+                            inclusive = true
+                        }
+
+                        launchSingleTop = true
+
+                    }
+
+                }
+
+            }
+
+        }
+
+
         composable(Routes.ASISTENCIA) {
 
             RegistrarAsistencia(
+
                 onVolver = {
+
                     navController.popBackStack()
 
                 }
@@ -99,7 +175,9 @@ fun AppNavigation() {
         composable(Routes.REVISAR_ASISTENCIAS) {
 
             RevisarAsistencias(
+
                 onVolver = {
+
                     navController.popBackStack()
 
                 }
@@ -112,13 +190,15 @@ fun AppNavigation() {
         composable(Routes.USUARIO) {
 
             MenuUsuario(
+
                 onCerrarSesion = {
+
+                    loginViewModel.cerrarSesion()
 
                     navController.navigate(Routes.LOGIN) {
 
                         popUpTo(Routes.USUARIO) {
                             inclusive = true
-
                         }
 
                         launchSingleTop = true
@@ -126,19 +206,27 @@ fun AppNavigation() {
                     }
 
                 },
+
                 onRegistrarAsistencia = {
+
                     navController.navigate(Routes.ASISTENCIA)
 
                 },
+
                 onMisTrabajos = {
+
                     navController.navigate(Routes.MIS_TRABAJOS)
 
                 },
+
                 onRegistrarInforme = {
+
                     navController.navigate(Routes.REGISTRAR_INFORME)
 
                 },
+
                 onConsultarClima = {
+
                     navController.navigate(Routes.CONSULTAR_CLIMA)
 
                 }
@@ -151,13 +239,15 @@ fun AppNavigation() {
         composable(Routes.ADMINISTRADOR) {
 
             MenuAdministrador(
+
                 onCerrarSesion = {
+
+                    loginViewModel.cerrarSesion()
 
                     navController.navigate(Routes.LOGIN) {
 
                         popUpTo(Routes.ADMINISTRADOR) {
                             inclusive = true
-
                         }
 
                         launchSingleTop = true
@@ -165,20 +255,34 @@ fun AppNavigation() {
                     }
 
                 },
+
                 onRevisarAsistencias = {
+
                     navController.navigate(Routes.REVISAR_ASISTENCIAS)
 
                 },
+
                 onAsignarTrabajo = {
+
                     navController.navigate(Routes.ASIGNAR_TRABAJO)
 
                 },
+
                 onGestionarTrabajos = {
+
                     navController.navigate(Routes.GESTIONAR_TRABAJOS)
 
                 },
+
                 onRevisarInformes = {
+
                     navController.navigate(Routes.REVISAR_INFORMES)
+
+                },
+
+                onGestionarUsuarios = {
+
+                    navController.navigate(Routes.GESTIONAR_USUARIOS)
 
                 }
 
@@ -190,7 +294,9 @@ fun AppNavigation() {
         composable(Routes.ASIGNAR_TRABAJO) {
 
             AsignarTrabajo(
+
                 onVolver = {
+
                     navController.popBackStack()
 
                 }
@@ -203,7 +309,9 @@ fun AppNavigation() {
         composable(Routes.MIS_TRABAJOS) {
 
             MisTrabajos(
+
                 onVolver = {
+
                     navController.popBackStack()
 
                 }
@@ -216,7 +324,9 @@ fun AppNavigation() {
         composable(Routes.GESTIONAR_TRABAJOS) {
 
             GestionarTrabajos(
+
                 onVolver = {
+
                     navController.popBackStack()
 
                 }
@@ -229,7 +339,9 @@ fun AppNavigation() {
         composable(Routes.REGISTRAR_INFORME) {
 
             RegistrarInforme(
+
                 onVolver = {
+
                     navController.popBackStack()
 
                 }
@@ -242,7 +354,9 @@ fun AppNavigation() {
         composable(Routes.REVISAR_INFORMES) {
 
             RevisarInformes(
+
                 onVolver = {
+
                     navController.popBackStack()
 
                 }
@@ -255,7 +369,9 @@ fun AppNavigation() {
         composable(Routes.CONSULTAR_CLIMA) {
 
             ConsultarClima(
+
                 onVolver = {
+
                     navController.popBackStack()
 
                 }
